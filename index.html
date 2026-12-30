@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07131d" />
+    <title>TIDEGLASS</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main id="game" aria-label="TIDEGLASS game scene">
+      <div class="hud hud-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>TIDEGLASS</span>
+        </div>
+        <div class="system-controls">
+          <span class="status"><span class="status-dot"></span> FLIGHT SYSTEMS ONLINE</span>
+          <button id="quality-toggle" type="button" aria-label="Toggle rendering quality">QUALITY: HIGH</button>
+          <span id="fps-counter" aria-live="off">-- FPS</span>
+          <span class="debug-hint">` DEBUG</span>
+        </div>
+      </div>
+
+      <section class="mission-card" id="title-screen" aria-label="Flight controls">
+        <p class="eyebrow">DAILY SURVEY // <span id="daily-seed">UTC</span></p>
+        <h1>Mirror<br />ocean.</h1>
+        <p class="mission-copy">Take the skiff out for a flight check.</p>
+        <p class="best-score">BEST SCORE <b id="best-score">0</b></p>
+        <div class="controls">
+          <div class="control-row">
+            <span class="key-cluster"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+            <span>THRUST</span>
+          </div>
+          <div class="control-row">
+            <span class="key-cluster"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+            <span>STEER</span>
+          </div>
+          <div class="control-row">
+            <kbd class="space-key">SPACE</kbd>
+            <span>HOVER LIFT</span>
+          </div>
+        </div>
+        <div class="screen-actions">
+          <button id="start-run" type="button">BEGIN EXPEDITION</button>
+          <button id="howto-open" type="button">HOW TO PLAY</button>
+        </div>
+      </section>
+
+      <section class="modal-screen" id="howto-screen" hidden>
+        <div class="modal-card">
+          <p class="eyebrow">FIELD MANUAL</p>
+          <h2>Salvage protocol</h2>
+          <p>Scan with E, then glide toward the signal. Hold F in pulses to winch while keeping tension inside the green band.</p>
+          <p>Return to the beacon and press R to bank your cargo and buy upgrades before the tide timer expires.</p>
+          <p>On touch screens, steer with the joystick. Tap the action button to scan and hold it to winch, or lift when no probe is selected.</p>
+          <button id="howto-close" type="button">BACK</button>
+        </div>
+      </section>
+
+      <section class="modal-screen" id="pause-screen" hidden>
+        <div class="modal-card">
+          <p class="eyebrow">FLIGHT SUSPENDED</p>
+          <h2>Paused</h2>
+          <button id="resume-run" type="button">RESUME FLIGHT</button>
+          <button id="end-run" type="button" class="button-secondary">ABORT RUN</button>
+        </div>
+      </section>
+
+      <section class="modal-screen" id="results-screen" hidden>
+        <div class="modal-card">
+          <p class="eyebrow">EXPEDITION REPORT</p>
+          <h2 id="results-title">Tide reached.</h2>
+          <p id="results-summary"></p>
+          <button id="results-shop" type="button">OPEN UPGRADE SHOP</button>
+          <button id="results-title-button" type="button" class="button-secondary">RETURN TO TITLE</button>
+        </div>
+      </section>
+
+      <section class="modal-screen" id="shop-screen" hidden>
+        <div class="modal-card shop-card">
+          <p class="eyebrow">BASE // SALVAGE BANKED</p>
+          <h2>Upgrade bay</h2>
+          <p>AVAILABLE CREDITS <b id="shop-credits">0</b></p>
+          <div class="upgrade-row"><span>ENGINE <small id="engine-level">LV 0</small></span><button id="upgrade-engine" type="button">UPGRADE</button></div>
+          <div class="upgrade-row"><span>SCANNER <small id="scanner-level">LV 0</small></span><button id="upgrade-scanner" type="button">UPGRADE</button></div>
+          <div class="upgrade-row"><span>WINCH <small id="winch-level">LV 0</small></span><button id="upgrade-winch" type="button">UPGRADE</button></div>
+          <button id="launch-run" type="button">LAUNCH AGAIN</button>
+        </div>
+      </section>
+
+      <section class="run-hud" id="run-hud" hidden aria-label="Expedition HUD">
+        <div class="run-stats">
+          <div><span class="eyebrow">TIDE WINDOW</span><b id="run-timer">04:00</b></div>
+          <div><span class="eyebrow">CARGO</span><b id="cargo-count">0 / 12</b></div>
+          <div><span class="eyebrow">ZONE</span><b id="zone-name">GLASS SHALLOWS</b></div>
+          <div><span class="eyebrow">SCANNER</span><b id="scanner-status">READY</b></div>
+        </div>
+        <p id="run-message" aria-live="polite">Scan to locate a fallen probe.</p>
+        <div class="tension-meter" id="tension-meter" hidden>
+          <span class="tension-band"></span>
+          <span class="tension-marker" id="tension-marker"></span>
+        </div>
+        <button id="action-button" type="button">SCAN / WINCH</button>
+      </section>
+      <div id="touch-controls" hidden aria-label="Touch movement controls">
+        <div id="joystick-pad" role="application" aria-label="Movement joystick">
+          <span id="joystick-knob"></span>
+        </div>
+      </div>
+
+      <div class="hud hud-bottom">
+        <span>PELAGIC SURVEY VESSEL <b>·</b> MK I</span>
+        <span id="flight-readout">X 000 <b>·</b> Z 000</span>
+      </div>
+      <aside id="debug-panel" aria-label="Graphics debug controls" hidden>
+        <p class="eyebrow">RENDER DIAGNOSTICS</p>
+        <h2>Graphics</h2>
+        <label><input type="checkbox" data-feature="noise" checked /> Procedural terrain</label>
+        <label><input type="checkbox" data-feature="normal" checked /> Normal maps</label>
+        <label><input type="checkbox" data-feature="roughness" checked /> Roughness map</label>
+        <label><input type="checkbox" data-feature="ao" checked /> Ambient occlusion</label>
+        <label><input type="checkbox" data-feature="shadows" checked /> Soft shadows</label>
+        <label><input type="checkbox" data-feature="reflection" checked /> Planar reflection</label>
+        <label><input type="checkbox" data-feature="fresnel" checked /> Fresnel rim</label>
+        <label><input type="checkbox" data-feature="tone" checked /> ACES tone mapping</label>
+      </aside>
+      <div id="loading" role="status">INITIALIZING FLIGHT SYSTEMS…</div>
+    </main>
+  </body>
+</html>
